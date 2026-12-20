@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="L1ngYueSheng 的个人主页 — 在东京留学，做轻量 Windows 工具。Lite 系列与 771 系列项目。" />
+    <link rel="icon" href="data:," />
+    <title>L1ngYueSheng · 个人主页</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#f7f7f4; --panel:#ffffff; --ink:#141613; --muted:#5c625b; --faint:#8a9088;
+        --line:#e2e4dc; --line-strong:#c9cdc2;
+        --accent:#15803d; --accent-soft:#e7f4ea; --accent-ink:#14532d;
+        --chip:#eef0e9;
+        --shadow:0 1px 2px rgba(20,22,19,.05);
+        color-scheme:light dark;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0c0e0c; --panel:#121512; --ink:#e8ebe4; --muted:#9aa398; --faint:#6b7268;
+          --line:#232823; --line-strong:#333a33;
+          --accent:#4ade80; --accent-soft:#12241a; --accent-ink:#86efac;
+          --chip:#1a1f1a;
+          --shadow:none;
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+        -webkit-font-smoothing:antialiased;line-height:1.6;
+      }
+      .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+      a{color:inherit}
+      .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+
+      /* top bar */
+      header{border-bottom:1px solid var(--line)}
+      .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+      .path{font-size:13px;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .path b{color:var(--ink);font-weight:700}
+      .path .tilde{color:var(--accent);font-weight:700}
+      .gh-link{
+        display:inline-flex;align-items:center;gap:7px;flex:none;
+        font-size:13px;font-weight:500;text-decoration:none;
+        border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;min-height:36px;
+        background:var(--panel);transition:border-color .15s,color .15s;
+      }
+      .gh-link:hover{border-color:var(--accent);color:var(--accent)}
+      .gh-link svg{width:16px;height:16px;flex:none}
+
+      /* hero */
+      .hero{padding:56px 0 40px}
+      .prompt{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+      .prompt .dollar{color:var(--accent);font-weight:700}
+      h1{
+        margin:0;font-size:clamp(38px,8vw,64px);line-height:1.08;font-weight:900;letter-spacing:-.01em;
+        font-family:"JetBrains Mono",ui-monospace,monospace;word-break:break-all;
+      }
+      h1 .cursor{
+        display:inline-block;width:.52em;height:.92em;margin-left:.08em;vertical-align:-.08em;
+        background:var(--accent);animation:blink 1.1s steps(1) infinite;
+      }
+      @keyframes blink{50%{opacity:0}}
+      .tagline{margin:20px 0 0;font-size:clamp(16px,2.6vw,19px);color:var(--muted);max-width:34em}
+      .tagline strong{color:var(--ink);font-weight:700}
+      .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+      .meta span{
+        font-size:12.5px;color:var(--muted);background:var(--chip);
+        border:1px solid var(--line);border-radius:6px;padding:5px 10px;
+      }
+      .meta span b{color:var(--ink);font-weight:500}
+
+      /* stats */
+      .stats{
+        display:grid;grid-template-columns:repeat(4,1fr);
+        border:1px solid var(--line);border-radius:14px;background:var(--panel);
+        box-shadow:var(--shadow);overflow:hidden;margin-bottom:52px;
+      }
+      .stat{padding:18px 20px}
+      .stat + .stat{border-left:1px solid var(--line)}
+      .stat .num{font-size:28px;font-weight:700;line-height:1.1}
+      .stat .num em{font-style:normal;color:var(--accent)}
+      .stat .lbl{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+      /* projects */
+      .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+      .sec-head h2{margin:0;font-size:22px;font-weight:900;letter-spacing:.01em}
+      .sec-head .cmd{font-size:13px;color:var(--faint)}
+      .sec-head .cmd .dollar{color:var(--accent);font-weight:700}
+
+      .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 8px}
+      .filters{display:flex;flex-wrap:wrap;gap:8px}
+      .filter{
+        font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;
+        border:1px solid var(--line-strong);background:var(--panel);color:var(--muted);
+        border-radius:999px;padding:8px 16px;min-height:38px;transition:all .15s;
+      }
+      .filter:hover{color:var(--ink);border-color:var(--faint)}
+      .filter[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+      .filter .n{opacity:.55;font-size:12px;margin-left:5px}
+      .search{margin-left:auto;position:relative}
+      .search input{
+        font:inherit;font-size:13.5px;color:var(--ink);
+        background:var(--panel);border:1px solid var(--line-strong);border-radius:999px;
+        padding:8px 38px 8px 16px;min-height:38px;width:210px;outline:none;transition:border-color .15s;
+      }
+      .search input:focus{border-color:var(--accent)}
+      .search input::placeholder{color:var(--faint)}
+      .search kbd{
+        position:absolute;right:12px;top:50%;transform:translateY(-50%);
+        font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint);
+        border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;line-height:1.5;
+        pointer-events:none;
+      }
+
+      .group{margin-top:34px}
+      .group-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+      .group-head h3{margin:0;font-size:15px;font-weight:700}
+      .group-head .en{font-size:12px;color:var(--faint);letter-spacing:.08em}
+      .group-head .rule{flex:1;height:1px;background:var(--line)}
+      .group-head .desc{font-size:12.5px;color:var(--muted)}
+
+      .list{border-top:1px solid var(--line)}
+      .proj{
+        display:grid;grid-template-columns:44px 1fr auto;gap:6px 16px;align-items:start;
+        padding:20px 12px;margin:0 -12px;border-bottom:1px solid var(--line);
+        text-decoration:none;border-radius:10px;transition:background .15s;
+      }
+      .proj:hover{background:var(--panel)}
+      .proj .idx{font-size:13px;color:var(--faint);padding-top:4px}
+      .proj:hover .idx{color:var(--accent)}
+      .proj .name{font-size:17px;font-weight:700;line-height:1.35;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+      .proj .name .cn{font-family:"Noto Sans SC",sans-serif;font-weight:500;font-size:14px;color:var(--muted)}
+      .proj .desc{margin:5px 0 0;font-size:14px;color:var(--muted);max-width:36em}
+      .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+      .tags span{
+        font-size:11.5px;color:var(--accent-ink);background:var(--accent-soft);
+        border-radius:5px;padding:2px 8px;line-height:1.7;
+      }
+      .proj .arrow{
+        font-size:18px;color:var(--faint);padding-top:2px;transition:transform .15s,color .15s;
+      }
+      .proj:hover .arrow{color:var(--accent);transform:translate(2px,-2px)}
+      .hidden{display:none !important}
+      .empty{
+        display:none;text-align:center;color:var(--muted);font-size:14px;
+        border:1px dashed var(--line-strong);border-radius:14px;padding:44px 20px;margin-top:28px;
+      }
+      .empty.show{display:block}
+      .empty .mono{color:var(--faint);font-size:13px;display:block;margin-bottom:8px}
+
+      /* about strip */
+      .about{
+        margin:56px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);
+        box-shadow:var(--shadow);padding:26px 28px;
+      }
+      .about .cmd{font-size:13px;color:var(--faint);margin:0 0 12px}
+      .about .cmd .dollar{color:var(--accent);font-weight:700}
+      .about p{margin:0;font-size:15px;color:var(--muted);max-width:40em}
+      .about p strong{color:var(--ink)}
+
+      footer{margin-top:56px;border-top:1px solid var(--line)}
+      .foot{
+        display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;
+        padding-top:22px;padding-bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+        font-size:13px;color:var(--faint);
+      }
+      .foot a{color:var(--muted);text-decoration:none;padding:6px 0;display:inline-block}
+      .foot a:hover{color:var(--accent)}
+      .foot .eof{color:var(--accent)}
+
+      @media (max-width:640px){
+        .hero{padding:40px 0 32px}
+        .stats{grid-template-columns:repeat(2,1fr);margin-bottom:40px}
+        .stat:nth-child(3){border-left:none}
+        .stat:nth-child(n+3){border-top:1px solid var(--line)}
+        .search{margin-left:0;width:100%}
+        .search input{width:100%}
+        .proj{grid-template-columns:34px 1fr auto;padding:18px 8px;margin:0 -8px}
+        .group-head .desc{display:none}
+        .about{padding:22px 20px}
+      }
+      @media (prefers-reduced-motion: reduce){
+        html{scroll-behavior:auto}
+        h1 .cursor{animation:none}
+        *{transition:none !important}
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="path mono"><span class="tilde">~</span>/<b>L1ngYueSheng</b>/index.html</div>
+        <a class="gh-link" href="https://github.com/L1ngYueSheng" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <p class="prompt mono"><span class="dollar">$</span> whoami</p>
+        <h1>L1ngYueSheng<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="tagline">在日本东京留学的学生，专注做<strong>轻量、好用的 Windows 工具</strong>——卸载清理、开机自启、格式转换、截图……小而专，解决日常的麻烦。</p>
+        <div class="meta mono">
+          <span><b>TOKYO, JP</b></span>
+          <span>Windows 工具</span>
+          <span>C#</span>
+          <span>Android / PWA</span>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="项目概览">
+        <div class="stat"><div class="num mono">08</div><div class="lbl">公开仓库</div></div>
+        <div class="stat"><div class="num mono">03</div><div class="lbl">Lite 系列</div></div>
+        <div class="stat"><div class="num mono">04</div><div class="lbl">771 系列</div></div>
+        <div class="stat"><div class="num mono"><em>01</em></div><div class="lbl">心悦 XinYue</div></div>
+      </section>
+
+      <section id="projects">
+        <div class="sec-head">
+          <h2>项目</h2>
+          <span class="cmd mono"><span class="dollar">$</span> ls ./projects</span>
+        </div>
+
+        <div class="controls">
+          <div class="filters" role="group" aria-label="按系列筛选">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">全部<span class="n mono">8</span></button>
+            <button class="filter" type="button" data-filter="lite" aria-pressed="false">Lite 系列<span class="n mono">3</span></button>
+            <button class="filter" type="button" data-filter="771" aria-pressed="false">771 系列<span class="n mono">4</span></button>
+            <button class="filter" type="button" data-filter="other" aria-pressed="false">其他<span class="n mono">1</span></button>
+          </div>
+          <div class="search">
+            <input id="q" type="search" placeholder="搜索项目…" aria-label="搜索项目" autocomplete="off" />
+            <kbd aria-hidden="true">/</kbd>
+          </div>
+        </div>
+
+        <div class="group" data-group="lite">
+          <div class="group-head">
+            <h3>Lite 系列</h3><span class="en mono">LITE</span><span class="rule"></span>
+            <span class="desc">轻量 Windows 系统工具 · C#</span>
+          </div>
+          <div class="list">
+            <a class="proj" data-series="lite" data-search="liteuninstall 卸载 残留清理 windows c#" href="https://github.com/L1ngYueSheng/LiteUninstall" target="_blank" rel="noopener">
+              <span class="idx mono">01</span>
+              <span>
+                <span class="name mono">LiteUninstall</span>
+                <p class="desc">轻量级 Windows 软件卸载与残留清理工具，卸得干净，不留尾巴。</p>
+                <span class="tags mono"><span>C#</span><span>Windows</span><span>卸载清理</span></span>
+              </span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="proj" data-series="lite" data-search="litestart 开机自启动 启动项 windows c#" href="https://github.com/L1ngYueSheng/LiteStart" target="_blank" rel="noopener">
+              <span class="idx mono">02</span>
+              <span>
+                <span class="name mono">LiteStart</span>
+                <p class="desc">Windows 开机自启动管理工具，开机跑什么，自己说了算。</p>
+                <span class="tags mono"><span>C#</span><span>Windows</span><span>启动项管理</span></span>
+              </span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="proj" data-series="lite" data-search="liteclean 缓存清理 内存优化 windows c#" href="https://github.com/L1ngYueSheng/LiteClean" target="_blank" rel="noopener">
+              <span class="idx mono">03</span>
+              <span>
+                <span class="name mono">LiteClean</span>
+                <p class="desc">Windows 系统与应用缓存清理工具，带内存优化助手。</p>
+                <span class="tags mono"><span>C#</span><span>Windows</span><span>缓存清理</span><span>内存优化</span></span>
+              </span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="group" data-group="771">
+          <div class="group-head">
+            <h3>771 系列</h3><span class="en mono">771</span><span class="rule"></span>
+            <span class="desc">桌面效率工具集</span>
+          </div>
+          <div class="list">
+            <a class="proj" data-series="771" data-search="771toolbox 工具箱 格式转换 批量改名 视频下载 压缩 解压 截图 windows" href="https://github.com/L1ngYueSheng/771Toolbox" target="_blank" rel="noopener">
+              <span class="idx mono">04</span>
+              <span>
+                <span class="name mono">771Toolbox</span>
+                <p class="desc">综合 Windows 桌面工具箱：格式转换、批量改名、视频下载、压缩解压、截图等，一箱装下。</p>
+                <span class="tags mono"><span>Windows</span><span>工具箱</span><span>批量处理</span></span>
+              </span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="proj" data-series="771" data-search="771formatfactory 格式工厂 格式转换 文档 图片 pdf 音视频 ffmpeg" href="https://github.com/L1ngYueSheng/771FormatFactory" target="_blank" rel="noopener">
+              <span class="idx mono">05</span>
+              <span>
+                <span class="name mono">771FormatFactory</span>
+                <p class="desc">文档 / 图片 / PDF / 音视频格式转换工具，带 ffmpeg 引擎。</p>
+                <span class="tags mono"><span>格式转换</span><span>ffmpeg</span><span>PDF</span></span>
+              </span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="proj" data-series="771" data-search="771screenshottool 截图 区域 全屏 窗口 滚动 标注 贴图 取色 标尺" href="https://github.com/L1ngYueSheng/771ScreenshotTool" target="_blank" rel="noopener">
+              <span class="idx mono">06</span>
+              <span>
+                <span class="name mono">771ScreenshotTool</span>
+                <p class="desc">区域 / 全屏 / 窗口 / 滚动截图工具，支持标注、贴图、取色、标尺。</p>
+                <span class="tags mono"><span>截图</span><span>标注</span><span>取色</span></span>
+              </span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="proj" data-series="771" data-search="771videodl 视频下载 安卓 android" href="https://github.com/L1ngYueSheng/771VideoDL" target="_blank" rel="noopener">
+              <span class="idx mono">07</span>
+              <span>
+                <span class="name mono">771VideoDL</span>
+                <p class="desc">安卓视频下载应用，把 771 系列带到手机上。</p>
+                <span class="tags mono"><span>Android</span><span>视频下载</span></span>
+              </span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="group" data-group="other">
+          <div class="group-head">
+            <h3>其他</h3><span class="en mono">MORE</span><span class="rule"></span>
+            <span class="desc">不止工具，也关心人</span>
+          </div>
+          <div class="list">
+            <a class="proj" data-series="other" data-search="xinyue 心悦 心理健康 自评 每日照护 pwa android" href="https://github.com/L1ngYueSheng/XinYue" target="_blank" rel="noopener">
+              <span class="idx mono">08</span>
+              <span>
+                <span class="name mono">XinYue <span class="cn">心悦</span></span>
+                <p class="desc">心理健康多维自评与每日照护工具，PWA + Android。</p>
+                <span class="tags mono"><span>PWA</span><span>Android</span><span>心理健康</span></span>
+              </span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="empty" id="empty">
+          <span class="mono">$ ls ./projects | grep "<span id="empty-q"></span>"</span>
+          没有匹配的项目，换个关键词试试。
+        </div>
+      </section>
+
+      <section class="about">
+        <p class="cmd mono"><span class="dollar">$</span> cat about.md</p>
+        <p>在东京留学，课余写小工具。偏好<strong>轻量、专注、开箱即用</strong>的软件——Lite 系列管系统维护，771 系列管日常效率。所有项目都在 <a href="https://github.com/L1ngYueSheng" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:500">GitHub</a> 上公开，欢迎 star 和 issue。</p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot mono">
+        <span>© 2026 L1ngYueSheng · Tokyo</span>
+        <span><a href="https://github.com/L1ngYueSheng" target="_blank" rel="noopener">github.com/L1ngYueSheng</a> <span class="eof">· EOF</span></span>
+      </div>
+    </footer>
+
+    <script>
+      (function(){
+        var filter = 'all';
+        var q = document.getElementById('q');
+        var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+        var projects = Array.prototype.slice.call(document.querySelectorAll('.proj'));
+        var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
+        var empty = document.getElementById('empty');
+        var emptyQ = document.getElementById('empty-q');
+
+        function apply(){
+          var term = q.value.trim().toLowerCase();
+          var visible = 0;
+          projects.forEach(function(p){
+            var okSeries = filter === 'all' || p.getAttribute('data-series') === filter;
+            var okTerm = !term || p.getAttribute('data-search').indexOf(term) !== -1 ||
+                         p.textContent.toLowerCase().indexOf(term) !== -1;
+            var show = okSeries && okTerm;
+            p.classList.toggle('hidden', !show);
+            if (show) visible++;
+          });
+          groups.forEach(function(g){
+            var any = g.querySelector('.proj:not(.hidden)');
+            g.classList.toggle('hidden', !any);
+          });
+          emptyQ.textContent = term || filter;
+          empty.classList.toggle('show', visible === 0);
+        }
+
+        buttons.forEach(function(b){
+          b.addEventListener('click', function(){
+            filter = b.getAttribute('data-filter');
+            buttons.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+            apply();
+          });
+        });
+        q.addEventListener('input', apply);
+        document.addEventListener('keydown', function(e){
+          if (e.key === '/' && document.activeElement !== q &&
+              !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+            e.preventDefault();
+            q.focus();
+          }
+          if (e.key === 'Escape' && document.activeElement === q) {
+            q.value = ''; apply(); q.blur();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
