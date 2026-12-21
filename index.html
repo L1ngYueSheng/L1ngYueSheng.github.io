@@ -4,195 +4,433 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="L1ngYueSheng 的个人主页 — 做轻量 Windows 工具。Lite 系列与 771 系列项目。" />
-    <link rel="icon" href="data:," />
+    <meta name="description" content="L1ngYueSheng 的个人主页 — 轻量 Windows 系统工具、771 系列、TaskbarFolders 与 PoE2 网页工具。" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121512'/%3E%3Cpath d='M16 22l12 10-12 10M34 42h14' stroke='%234ade80' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
     <title>L1ngYueSheng · 个人主页</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-    <style>
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
-      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
-    </style>
+    <script>
+      (function(){
+        try{
+          var saved=localStorage.getItem('lys_theme');
+          if(saved==='dark'||saved==='light'){
+            document.documentElement.setAttribute('data-theme',saved);
+          }else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){
+            document.documentElement.setAttribute('data-theme','dark');
+          }else{
+            document.documentElement.setAttribute('data-theme','light');
+          }
+        }catch(e){document.documentElement.setAttribute('data-theme','light');}
+      })();
+    </script>
     <style>
       :root{
-        --bg:#f7f7f4; --panel:#ffffff; --ink:#141613; --muted:#5c625b; --faint:#8a9088;
+        --bg:#f6f6f2; --panel:#ffffff; --panel-soft:#fafaf7;
+        --stage:#f1f2ec; --stage-hi:#ffffff; --stage-line:#dfe2d8;
+        --ui-win:#ffffff; --ui-bar:#f3f4ee; --ui-ln:#e1e3db; --ui-row:#f6f7f2; --ui-ink:#2c312b; --ui-mut:#7b8279; --ui-dim:#c9cec4;
+        --ink:#141613; --muted:#5a6058; --faint:#858b83;
         --line:#e2e4dc; --line-strong:#c9cdc2;
-        --accent:#15803d; --accent-soft:#e7f4ea; --accent-ink:#14532d;
-        --chip:#eef0e9;
-        --shadow:0 1px 2px rgba(20,22,19,.05);
-        color-scheme:light dark;
+        --accent:#15803d; --accent-soft:#e7f4ea; --accent-line:rgba(21,128,61,.26); --accent-ink:#14532d; --accent-btn-ink:#ffffff;
+        --chip:#eff1eb; --chip-ink:#474d46;
+        --ind-bg:#141613; --ind-ink:#f6f6f2;
+        --shadow:0 1px 2px rgba(20,22,19,.04), 0 8px 20px rgba(20,22,19,.035);
+        --shadow-hover:0 12px 28px rgba(20,22,19,.09), 0 2px 6px rgba(20,22,19,.04);
+        --ease:cubic-bezier(.2,.8,.2,1);
+        --spring:cubic-bezier(.34,1.56,.64,1);
+        color-scheme:light;
       }
-      @media (prefers-color-scheme: dark){
-        :root{
-          --bg:#0c0e0c; --panel:#121512; --ink:#e8ebe4; --muted:#9aa398; --faint:#6b7268;
-          --line:#232823; --line-strong:#333a33;
-          --accent:#4ade80; --accent-soft:#12241a; --accent-ink:#86efac;
-          --chip:#1a1f1a;
-          --shadow:none;
-        }
+      :root[data-theme="dark"]{
+        --bg:#0b0d0b; --panel:#121512; --panel-soft:#161a16;
+        --stage:#0f130f; --stage-hi:#182018; --stage-line:#222a22;
+        --ui-win:#171c17; --ui-bar:#1e241e; --ui-ln:#2a322a; --ui-row:#1d231d; --ui-ink:#dce2d8; --ui-mut:#7e887c; --ui-dim:#394239;
+        --ink:#e9ede5; --muted:#9aa398; --faint:#6e756b;
+        --line:#222822; --line-strong:#343c34;
+        --accent:#4ade80; --accent-soft:rgba(74,222,128,.12); --accent-line:rgba(74,222,128,.32); --accent-ink:#86efac; --accent-btn-ink:#0b0d0b;
+        --chip:#191f19; --chip-ink:#b4bcb2;
+        --ind-bg:#e9ede5; --ind-ink:#0b0d0b;
+        --shadow:none;
+        --shadow-hover:0 14px 32px rgba(0,0,0,.45);
+        color-scheme:dark;
       }
       *{box-sizing:border-box}
       html{scroll-behavior:smooth}
       body{
         margin:0;background:var(--bg);color:var(--ink);
         font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-        -webkit-font-smoothing:antialiased;line-height:1.6;
+        -webkit-font-smoothing:antialiased;line-height:1.56;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),0px);
+      }
+      /* 切换主题瞬间冻结所有局部 transition，确保全站同一帧同步切换 */
+      .theme-switching,
+      .theme-switching *,
+      .theme-switching *::before,
+      .theme-switching *::after{
+        transition:none !important;
+      }
+      ::view-transition-old(root),
+      ::view-transition-new(root){
+        animation-duration:.22s;
+        animation-timing-function:var(--ease);
       }
       .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+      .tnum{font-variant-numeric:tabular-nums}
       a{color:inherit}
-      .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+      button{font:inherit;color:inherit}
+      .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
 
       /* top bar */
-      header{border-bottom:1px solid var(--line)}
-      .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
-      .path{font-size:13px;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      header{
+        position:sticky;top:0;z-index:20;
+        border-bottom:1px solid var(--line);
+        background:color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter:blur(10px);
+        -webkit-backdrop-filter:blur(10px);
+      }
+      .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+      .path-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+      .path{font-size:13px;color:var(--muted);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .path b{color:var(--ink);font-weight:700}
       .path .tilde{color:var(--accent);font-weight:700}
+      .bar-actions{display:flex;align-items:center;gap:8px;flex:none}
+      .icon-btn{
+        display:inline-flex;align-items:center;justify-content:center;
+        width:36px;height:36px;min-height:36px;border-radius:999px;
+        border:1px solid var(--line-strong);background:var(--panel);color:var(--muted);
+        cursor:pointer;transition:border-color .16s var(--ease), color .16s var(--ease), transform .16s var(--ease);
+      }
+      .icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+      .icon-btn:active{transform:scale(.94)}
+      .icon-btn svg{width:16px;height:16px}
+      .sun-icon{display:none}
+      :root[data-theme="dark"] .sun-icon{display:block}
+      :root[data-theme="dark"] .moon-icon{display:none}
       .gh-link{
         display:inline-flex;align-items:center;gap:7px;flex:none;
         font-size:13px;font-weight:500;text-decoration:none;
         border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;min-height:36px;
-        background:var(--panel);transition:border-color .15s,color .15s;
+        background:var(--panel);transition:border-color .16s var(--ease), color .16s var(--ease);
       }
       .gh-link:hover{border-color:var(--accent);color:var(--accent)}
       .gh-link svg{width:16px;height:16px;flex:none}
 
       /* hero */
-      .hero{padding:56px 0 40px}
-      .prompt{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+      .hero{padding:38px 0 26px}
+      .prompt{font-size:13px;color:var(--muted);margin:0 0 10px}
       .prompt .dollar{color:var(--accent);font-weight:700}
       h1{
-        margin:0;font-size:clamp(38px,8vw,64px);line-height:1.08;font-weight:900;letter-spacing:-.01em;
-        font-family:"JetBrains Mono",ui-monospace,monospace;word-break:break-all;
+        margin:0;font-size:clamp(34px,6.8vw,56px);line-height:1.06;font-weight:900;letter-spacing:-.02em;
+        font-family:"JetBrains Mono",ui-monospace,monospace;word-break:break-word;
       }
       h1 .cursor{
-        display:inline-block;width:.52em;height:.92em;margin-left:.08em;vertical-align:-.08em;
-        background:var(--accent);animation:blink 1.1s steps(1) infinite;
+        display:inline-block;width:.48em;height:.88em;margin-left:.09em;vertical-align:-.07em;
+        background:var(--accent);animation:blink 1.1s steps(1) infinite;border-radius:1px;
       }
       @keyframes blink{50%{opacity:0}}
-      .tagline{margin:20px 0 0;font-size:clamp(16px,2.6vw,19px);color:var(--muted);max-width:34em}
+      .tagline{margin:14px 0 0;font-size:clamp(15px,2.1vw,17.5px);color:var(--muted);max-width:40em}
       .tagline strong{color:var(--ink);font-weight:700}
-      .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+      .meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
       .meta span{
-        font-size:12.5px;color:var(--muted);background:var(--chip);
-        border:1px solid var(--line);border-radius:6px;padding:5px 10px;
+        font-size:12px;color:var(--chip-ink);background:var(--chip);
+        border:1px solid var(--line);border-radius:6px;padding:4px 9px;
       }
-      .meta span b{color:var(--ink);font-weight:500}
+      .meta span b{color:var(--ink);font-weight:600}
 
-      /* stats */
+      /* interactive stats cards */
       .stats{
         display:grid;grid-template-columns:repeat(4,1fr);
         border:1px solid var(--line);border-radius:14px;background:var(--panel);
-        box-shadow:var(--shadow);overflow:hidden;margin-bottom:52px;
+        box-shadow:var(--shadow);overflow:hidden;margin-bottom:34px;
       }
-      .stat{padding:18px 20px}
+      .stat{
+        appearance:none;border:0;background:transparent;text-align:left;
+        padding:15px 18px;cursor:pointer;position:relative;
+        transition:background-color .16s var(--ease);
+      }
       .stat + .stat{border-left:1px solid var(--line)}
-      .stat .num{font-size:28px;font-weight:700;line-height:1.1}
+      .stat::after{
+        content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+        background:var(--accent);transform:scaleX(0);transform-origin:left;
+        transition:transform .24s var(--ease);
+      }
+      .stat:hover{background:var(--panel-soft)}
+      .stat:hover::after, .stat[aria-pressed="true"]::after{transform:scaleX(1)}
+      .stat[aria-pressed="true"]{background:var(--panel-soft)}
+      .stat .num{font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
       .stat .num em{font-style:normal;color:var(--accent)}
-      .stat .lbl{font-size:12.5px;color:var(--muted);margin-top:4px}
+      .stat .lbl{font-size:12px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px}
+      .live-dot{
+        display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);
+        box-shadow:0 0 0 0 var(--accent-line);animation:pulse 2.4s ease-out infinite;flex:none;
+      }
+      @keyframes pulse{
+        0%{box-shadow:0 0 0 0 var(--accent-line)}
+        70%{box-shadow:0 0 0 6px transparent}
+        100%{box-shadow:0 0 0 0 transparent}
+      }
 
-      /* projects */
-      .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-      .sec-head h2{margin:0;font-size:22px;font-weight:900;letter-spacing:.01em}
+      /* projects header & controls */
+      .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .sec-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+      .sec-head h2{margin:0;font-size:21px;font-weight:900;letter-spacing:.01em}
       .sec-head .cmd{font-size:13px;color:var(--faint)}
       .sec-head .cmd .dollar{color:var(--accent);font-weight:700}
+      .result-count{font-size:12.5px;color:var(--muted)}
+      .result-count b{color:var(--ink)}
 
-      .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 8px}
-      .filters{display:flex;flex-wrap:wrap;gap:8px}
+      .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 8px}
+      .filters{
+        position:relative;display:inline-flex;flex-wrap:wrap;gap:2px;
+        padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel);
+        box-shadow:var(--shadow);
+      }
+      .filter-ind{
+        position:absolute;top:3px;bottom:3px;left:3px;width:0;
+        border-radius:999px;background:var(--ind-bg);pointer-events:none;
+        transition:transform .34s var(--spring), width .28s var(--ease), opacity .15s;
+        z-index:0;opacity:0;
+      }
+      .filters.has-ind .filter-ind{opacity:1}
       .filter{
-        font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;
-        border:1px solid var(--line-strong);background:var(--panel);color:var(--muted);
-        border-radius:999px;padding:8px 16px;min-height:38px;transition:all .15s;
+        position:relative;z-index:1;
+        font-size:13px;font-weight:500;cursor:pointer;
+        border:0;background:transparent;color:var(--muted);
+        border-radius:999px;padding:6px 13px;min-height:32px;
+        transition:color .18s var(--ease), background-color .18s var(--ease);
+        white-space:nowrap;
       }
-      .filter:hover{color:var(--ink);border-color:var(--faint)}
-      .filter[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-      .filter .n{opacity:.55;font-size:12px;margin-left:5px}
-      .search{margin-left:auto;position:relative}
+      .filter:hover{color:var(--ink)}
+      .filter[aria-pressed="true"]{color:var(--ind-ink);font-weight:600}
+      .filters:not(.has-ind) .filter[aria-pressed="true"]{background:var(--ind-bg)}
+      .filter .n{opacity:.58;font-size:11.5px;margin-left:4px}
+
+      .search{margin-left:auto;position:relative;display:flex;align-items:center}
       .search input{
-        font:inherit;font-size:13.5px;color:var(--ink);
+        font:inherit;font-size:13px;color:var(--ink);
         background:var(--panel);border:1px solid var(--line-strong);border-radius:999px;
-        padding:8px 38px 8px 16px;min-height:38px;width:210px;outline:none;transition:border-color .15s;
+        padding:7px 36px 7px 14px;min-height:38px;width:225px;outline:none;
+        transition:border-color .16s var(--ease), box-shadow .16s var(--ease);
       }
-      .search input:focus{border-color:var(--accent)}
+      .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
       .search input::placeholder{color:var(--faint)}
+      .search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
       .search kbd{
-        position:absolute;right:12px;top:50%;transform:translateY(-50%);
+        position:absolute;right:11px;top:50%;transform:translateY(-50%);
         font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint);
-        border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;line-height:1.5;
-        pointer-events:none;
+        border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;
+        padding:0 5px;line-height:1.45;pointer-events:none;
+        transition:opacity .15s var(--ease), transform .15s var(--ease);
       }
+      .search.has-val kbd{opacity:0;transform:translateY(-50%) scale(.8)}
+      .search .clear-btn{
+        position:absolute;right:7px;top:50%;transform:translateY(-50%) scale(.8);
+        width:24px;height:24px;min-height:24px;border-radius:50%;border:0;
+        background:var(--chip);color:var(--muted);cursor:pointer;
+        display:inline-flex;align-items:center;justify-content:center;
+        opacity:0;pointer-events:none;font-size:14px;line-height:1;
+        transition:opacity .15s var(--ease), transform .18s var(--spring), background-color .15s, color .15s;
+      }
+      .search .clear-btn:hover{background:var(--line-strong);color:var(--ink)}
+      .search.has-val .clear-btn{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
 
+      /* project groups & showcase card grid */
       .group{margin-top:34px}
-      .group-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-      .group-head h3{margin:0;font-size:15px;font-weight:700}
-      .group-head .en{font-size:12px;color:var(--faint);letter-spacing:.08em}
+      .group-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+      .group-head h3{margin:0;font-size:14.5px;font-weight:700}
+      .group-head .en{font-size:11.5px;color:var(--faint);letter-spacing:.09em}
       .group-head .rule{flex:1;height:1px;background:var(--line)}
-      .group-head .desc{font-size:12.5px;color:var(--muted)}
+      .group-head .desc{font-size:12px;color:var(--muted)}
 
-      .list{border-top:1px solid var(--line)}
-      .proj{
-        display:grid;grid-template-columns:44px 1fr auto;gap:6px 16px;align-items:start;
-        padding:20px 12px;margin:0 -12px;border-bottom:1px solid var(--line);
-        text-decoration:none;border-radius:10px;transition:background .15s;
+      /* Balanced per-group grids: zero empty orphan slots on desktop */
+      .grid{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+      .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid.cols-1{grid-template-columns:1fr}
+
+      .card{
+        display:flex;flex-direction:column;
+        background:var(--panel);border-radius:14px;overflow:hidden;
+        box-shadow:inset 0 0 0 1px var(--line), var(--shadow);
+        transition:transform .22s var(--ease), box-shadow .22s var(--ease);
       }
-      .proj:hover{background:var(--panel)}
-      .proj .idx{font-size:13px;color:var(--faint);padding-top:4px}
-      .proj:hover .idx{color:var(--accent)}
-      .proj .name{font-size:17px;font-weight:700;line-height:1.35;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-      .proj .name .cn{font-family:"Noto Sans SC",sans-serif;font-weight:500;font-size:14px;color:var(--muted)}
-      .proj .desc{margin:5px 0 0;font-size:14px;color:var(--muted);max-width:36em}
-      .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+      .card:hover{
+        transform:translateY(-3px);
+        box-shadow:inset 0 0 0 1px var(--accent-line), var(--shadow-hover);
+      }
+      .card-link{
+        display:flex;flex-direction:column;flex:1;text-decoration:none;
+      }
+
+      /* Top visual stage (DawnUI spotlight + inset border) */
+      .shot{
+        position:relative;height:186px;overflow:hidden;
+        background:radial-gradient(125% 95% at 50% 18%, var(--stage-hi), var(--stage) 75%);
+        border-bottom:1px solid var(--stage-line);
+        display:flex;align-items:center;justify-content:center;padding:16px 18px 12px;
+      }
+      .shot.shot-poe2{
+        background:radial-gradient(120% 90% at 50% 20%, #2b2116, #14100c 78%);
+        border-bottom-color:#2e2418;
+      }
+      .shot svg.mock{
+        width:100%;height:100%;max-width:340px;display:block;
+        transition:transform .32s var(--ease);
+        filter:drop-shadow(0 8px 18px rgba(0,0,0,.12));
+      }
+      :root[data-theme="dark"] .shot svg.mock{
+        filter:drop-shadow(0 10px 22px rgba(0,0,0,.45));
+      }
+      .card:hover .shot svg.mock{transform:scale(1.035)}
+      /* Real screenshot slot (auto-shown if real PNG exists in shots/<id>.png) */
+      .shot img.real-shot{
+        position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;
+        opacity:0;transition:opacity .25s var(--ease), transform .32s var(--ease);
+      }
+      .shot img.real-shot.loaded{opacity:1}
+      .card:hover .shot img.real-shot.loaded{transform:scale(1.03)}
+
+      .shot-idx{
+        position:absolute;top:10px;right:10px;z-index:2;
+        font-size:11px;font-weight:600;color:var(--muted);
+        background:color-mix(in srgb, var(--panel) 84%, transparent);
+        border:1px solid var(--line);border-radius:999px;padding:1px 8px;
+        backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+        transition:color .18s var(--ease), border-color .18s var(--ease);
+      }
+      .shot-poe2 .shot-idx{
+        color:#e8dcc8;background:rgba(20,16,12,.72);border-color:rgba(217,164,65,.35);
+      }
+      .card:hover .shot-idx{color:var(--accent);border-color:var(--accent-line)}
+      .badge-live{
+        position:absolute;top:10px;left:10px;z-index:2;
+        display:inline-flex;align-items:center;gap:5px;
+        font-size:11px;font-weight:600;color:#86efac;
+        background:rgba(12,26,18,.82);border:1px solid rgba(74,222,128,.35);
+        border-radius:999px;padding:1px 9px;line-height:1.55;
+        backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+      }
+
+      /* Bottom card body */
+      .card-body{
+        display:flex;flex-direction:column;flex:1;padding:15px 16px 16px;
+      }
+      .card-head{
+        display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+      }
+      .name{font-size:16px;font-weight:700;line-height:1.35;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+      .name .cn{font-family:"Noto Sans SC",sans-serif;font-weight:500;font-size:13px;color:var(--muted)}
+      .arrow{
+        font-size:16px;color:var(--faint);flex:none;margin-top:1px;
+        transition:transform .18s var(--spring), color .16s var(--ease);
+      }
+      .card:hover .arrow{color:var(--accent);transform:translate(2px,-2px)}
+      .desc{
+        margin:7px 0 0;font-size:13px;line-height:1.58;color:var(--muted);
+        display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+      }
+      .tags{
+        display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:13px;
+      }
       .tags span{
-        font-size:11.5px;color:var(--accent-ink);background:var(--accent-soft);
-        border-radius:5px;padding:2px 8px;line-height:1.7;
+        font-size:11px;color:var(--chip-ink);background:var(--chip);
+        border:1px solid var(--line);border-radius:5px;padding:1px 7px;line-height:1.65;
       }
-      .proj .arrow{
-        font-size:18px;color:var(--faint);padding-top:2px;transition:transform .15s,color .15s;
+      .tags span.accent-tag{
+        color:var(--accent-ink);background:var(--accent-soft);border-color:var(--accent-line);
       }
-      .proj:hover .arrow{color:var(--accent);transform:translate(2px,-2px)}
+
+      /* Featured horizontal card for PoE2 (single item group) */
+      .card.featured{
+        flex-direction:row;
+      }
+      .card.featured .card-link{
+        flex-direction:row;
+      }
+      .card.featured .shot{
+        flex:0 0 42%;height:auto;min-height:208px;
+        border-bottom:0;border-right:1px solid #2e2418;
+      }
+      .card.featured .card-body{
+        padding:20px 22px 16px;
+      }
+      .card.featured .desc{
+        -webkit-line-clamp:unset;font-size:13.5px;margin-top:9px;
+      }
+      .card-footer-wrap{
+        display:flex;flex-direction:column;justify-content:center;flex:1;
+      }
+      .quick-links{
+        display:flex;flex-wrap:wrap;gap:8px;
+        padding:0 22px 18px;
+      }
+      .quick-links a{
+        display:inline-flex;align-items:center;gap:4px;
+        font-size:12px;font-weight:500;text-decoration:none;
+        color:var(--accent-ink);background:var(--accent-soft);
+        border:1px solid var(--accent-line);border-radius:999px;padding:4px 12px;
+        transition:border-color .15s var(--ease), transform .15s var(--ease);
+      }
+      .quick-links a:hover{border-color:var(--accent);transform:translateY(-1px)}
+
       .hidden{display:none !important}
       .empty{
         display:none;text-align:center;color:var(--muted);font-size:14px;
-        border:1px dashed var(--line-strong);border-radius:14px;padding:44px 20px;margin-top:28px;
+        border:1px dashed var(--line-strong);border-radius:14px;padding:40px 20px;margin-top:24px;
       }
       .empty.show{display:block}
       .empty .mono{color:var(--faint);font-size:13px;display:block;margin-bottom:8px}
 
-      /* about strip */
+      /* about & footer */
       .about{
-        margin:56px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);
-        box-shadow:var(--shadow);padding:26px 28px;
+        margin:48px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);
+        box-shadow:var(--shadow);padding:22px 24px;
       }
-      .about .cmd{font-size:13px;color:var(--faint);margin:0 0 12px}
+      .about .cmd{font-size:12.5px;color:var(--faint);margin:0 0 10px}
       .about .cmd .dollar{color:var(--accent);font-weight:700}
-      .about p{margin:0;font-size:15px;color:var(--muted);max-width:40em}
+      .about p{margin:0;font-size:14.5px;color:var(--muted);max-width:48em}
       .about p strong{color:var(--ink)}
+      .about a{color:var(--accent);text-decoration:none;font-weight:600}
+      .about a:hover{text-decoration:underline}
 
-      footer{margin-top:56px;border-top:1px solid var(--line)}
+      footer{margin-top:46px;border-top:1px solid var(--line)}
       .foot{
         display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;
-        padding-top:22px;padding-bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-        font-size:13px;color:var(--faint);
+        padding-top:20px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+        font-size:12.5px;color:var(--faint);
       }
-      .foot a{color:var(--muted);text-decoration:none;padding:6px 0;display:inline-block}
+      .foot a{color:var(--muted);text-decoration:none;padding:4px 0;display:inline-block}
       .foot a:hover{color:var(--accent)}
       .foot .eof{color:var(--accent)}
 
-      @media (max-width:640px){
-        .hero{padding:40px 0 32px}
-        .stats{grid-template-columns:repeat(2,1fr);margin-bottom:40px}
+      @media (max-width:900px){
+        .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .card.featured{flex-direction:column}
+        .card.featured .card-link{flex-direction:column}
+        .card.featured .shot{flex:none;width:100%;height:190px;min-height:0;border-right:0;border-bottom:1px solid #2e2418}
+        .quick-links{padding:0 16px 16px}
+        .card.featured .card-body{padding:15px 16px 12px}
+      }
+      @media (max-width:680px){
+        .wrap{padding:0 16px}
+        .hero{padding:28px 0 22px}
+        .stats{grid-template-columns:repeat(2,1fr);margin-bottom:28px}
         .stat:nth-child(3){border-left:none}
         .stat:nth-child(n+3){border-top:1px solid var(--line)}
+        .filters{width:100%;border-radius:12px;padding:4px}
+        .filter-ind{display:none}
+        .filters.has-ind .filter[aria-pressed="true"]{background:var(--ind-bg)}
         .search{margin-left:0;width:100%}
         .search input{width:100%}
-        .proj{grid-template-columns:34px 1fr auto;padding:18px 8px;margin:0 -8px}
         .group-head .desc{display:none}
-        .about{padding:22px 20px}
+        .about{padding:18px 18px}
+      }
+      @media (max-width:560px){
+        .grid, .grid.cols-2{grid-template-columns:1fr}
+        .shot{height:auto;aspect-ratio:16/10}
+        .card.featured .shot{height:auto;aspect-ratio:16/10}
       }
       @media (prefers-reduced-motion: reduce){
         html{scroll-behavior:auto}
-        h1 .cursor{animation:none}
+        h1 .cursor, .live-dot{animation:none}
         *{transition:none !important}
       }
     </style>
@@ -200,11 +438,19 @@
   <body>
     <header>
       <div class="wrap bar">
-        <div class="path mono"><span class="tilde">~</span>/<b>L1ngYueSheng</b>/index.html</div>
-        <a class="gh-link" href="https://github.com/L1ngYueSheng" target="_blank" rel="noopener">
-          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          GitHub
-        </a>
+        <div class="path-wrap">
+          <div class="path mono"><span class="tilde">~</span>/<b>L1ngYueSheng</b>/index.html</div>
+        </div>
+        <div class="bar-actions">
+          <button class="icon-btn" type="button" id="themeBtn" aria-label="切换浅色/深色主题" title="切换浅色/深色主题">
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          </button>
+          <a class="gh-link" href="https://github.com/L1ngYueSheng" target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            GitHub
+          </a>
+        </div>
       </div>
     </header>
 
@@ -212,156 +458,496 @@
       <section class="hero">
         <p class="prompt mono"><span class="dollar">$</span> whoami</p>
         <h1>L1ngYueSheng<span class="cursor" aria-hidden="true"></span></h1>
-        <p class="tagline">专注做<strong>轻量、好用的 Windows 工具</strong>——卸载清理、开机自启、格式转换、截图……小而专，解决日常的麻烦。</p>
+        <p class="tagline">专注做<strong>轻量、好用的 Windows 工具</strong>——卸载清理、开机自启、任务栏启动、格式转换与截图；顺手也做些顺手的网页小工具。</p>
         <div class="meta mono">
           <span><b>CHINA</b></span>
           <span>Windows 工具</span>
-          <span>C#</span>
-          <span>Android / PWA</span>
+          <span>C# / .NET</span>
+          <span>Web · Android / PWA</span>
         </div>
       </section>
 
-      <section class="stats" aria-label="项目概览">
-        <div class="stat"><div class="num mono">08</div><div class="lbl">公开仓库</div></div>
-        <div class="stat"><div class="num mono">03</div><div class="lbl">Lite 系列</div></div>
-        <div class="stat"><div class="num mono">04</div><div class="lbl">771 系列</div></div>
-        <div class="stat"><div class="num mono"><em>01</em></div><div class="lbl">心悦 XinYue</div></div>
+      <section class="stats" aria-label="项目概览与快速筛选">
+        <button class="stat" type="button" data-jump="all" aria-pressed="true">
+          <div class="num mono tnum">10</div>
+          <div class="lbl">全部项目</div>
+        </button>
+        <button class="stat" type="button" data-jump="lite" aria-pressed="false">
+          <div class="num mono tnum">03</div>
+          <div class="lbl">Lite 系列</div>
+        </button>
+        <button class="stat" type="button" data-jump="771" aria-pressed="false">
+          <div class="num mono tnum">04</div>
+          <div class="lbl">771 系列</div>
+        </button>
+        <button class="stat" type="button" data-jump="poe2" aria-pressed="false">
+          <div class="num mono tnum"><em>01</em></div>
+          <div class="lbl"><span class="live-dot" aria-hidden="true"></span>PoE2 在线工具</div>
+        </button>
       </section>
 
       <section id="projects">
         <div class="sec-head">
-          <h2>项目</h2>
-          <span class="cmd mono"><span class="dollar">$</span> ls ./projects</span>
+          <div class="sec-title">
+            <h2>项目</h2>
+            <span class="cmd mono"><span class="dollar">$</span> ls ./projects</span>
+          </div>
+          <span class="result-count mono tnum" id="resCount">显示 <b>10</b> / 10</span>
         </div>
 
         <div class="controls">
-          <div class="filters" role="group" aria-label="按系列筛选">
-            <button class="filter" type="button" data-filter="all" aria-pressed="true">全部<span class="n mono">9</span></button>
-            <button class="filter" type="button" data-filter="lite" aria-pressed="false">Lite 系列<span class="n mono">3</span></button>
-            <button class="filter" type="button" data-filter="771" aria-pressed="false">771 系列<span class="n mono">4</span></button>
-            <button class="filter" type="button" data-filter="poe2" aria-pressed="false">PoE2 工具<span class="n mono">1</span></button>
-            <button class="filter" type="button" data-filter="other" aria-pressed="false">其他<span class="n mono">1</span></button>
+          <div class="filters" id="filterBar" role="group" aria-label="按系列筛选">
+            <span class="filter-ind" id="filterInd" aria-hidden="true"></span>
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">全部<span class="n mono tnum">10</span></button>
+            <button class="filter" type="button" data-filter="lite" aria-pressed="false">Lite<span class="n mono tnum">3</span></button>
+            <button class="filter" type="button" data-filter="771" aria-pressed="false">771<span class="n mono tnum">4</span></button>
+            <button class="filter" type="button" data-filter="poe2" aria-pressed="false">PoE2<span class="n mono tnum">1</span></button>
+            <button class="filter" type="button" data-filter="other" aria-pressed="false">其他<span class="n mono tnum">2</span></button>
           </div>
-          <div class="search">
-            <input id="q" type="search" placeholder="搜索项目…" aria-label="搜索项目" autocomplete="off" />
+          <div class="search" id="searchBox">
+            <input id="q" type="search" placeholder="搜索项目或关键词…" aria-label="搜索项目" autocomplete="off" />
             <kbd aria-hidden="true">/</kbd>
+            <button class="clear-btn" type="button" id="clearSearch" aria-label="清空搜索" title="清空 (Esc)">×</button>
           </div>
         </div>
 
+        <!-- Lite 系列 (3 cards -> 3 columns) -->
         <div class="group" data-group="lite">
           <div class="group-head">
             <h3>Lite 系列</h3><span class="en mono">LITE</span><span class="rule"></span>
             <span class="desc">轻量 Windows 系统工具 · C#</span>
           </div>
-          <div class="list">
-            <a class="proj" data-series="lite" data-search="liteuninstall 卸载 残留清理 windows c#" href="https://github.com/L1ngYueSheng/LiteUninstall" target="_blank" rel="noopener">
-              <span class="idx mono">01</span>
-              <span>
-                <span class="name mono">LiteUninstall</span>
-                <p class="desc">轻量级 Windows 软件卸载与残留清理工具，卸得干净，不留尾巴。</p>
-                <span class="tags mono"><span>C#</span><span>Windows</span><span>卸载清理</span></span>
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="proj" data-series="lite" data-search="litestart 开机自启动 启动项 windows c#" href="https://github.com/L1ngYueSheng/LiteStart" target="_blank" rel="noopener">
-              <span class="idx mono">02</span>
-              <span>
-                <span class="name mono">LiteStart</span>
-                <p class="desc">Windows 开机自启动管理工具，开机跑什么，自己说了算。</p>
-                <span class="tags mono"><span>C#</span><span>Windows</span><span>启动项管理</span></span>
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="proj" data-series="lite" data-search="liteclean 缓存清理 内存优化 windows c#" href="https://github.com/L1ngYueSheng/LiteClean" target="_blank" rel="noopener">
-              <span class="idx mono">03</span>
-              <span>
-                <span class="name mono">LiteClean</span>
-                <p class="desc">Windows 系统与应用缓存清理工具，带内存优化助手。</p>
-                <span class="tags mono"><span>C#</span><span>Windows</span><span>缓存清理</span><span>内存优化</span></span>
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
+          <div class="grid">
+            <article class="card proj" data-series="lite" data-search="liteuninstall 轻卸 卸载 残留清理 windows c#">
+              <a class="card-link" href="https://github.com/L1ngYueSheng/LiteUninstall" target="_blank" rel="noopener">
+                <div class="shot">
+                  <span class="shot-idx mono tnum">01</span>
+                  <svg class="mock" viewBox="0 0 280 164" fill="none" aria-hidden="true">
+                    <rect x="6" y="6" width="268" height="152" rx="10" fill="var(--ui-win)" stroke="var(--ui-ln)" stroke-width="1.2"/>
+                    <rect x="6" y="6" width="268" height="24" rx="10" fill="var(--ui-bar)"/>
+                    <rect x="6" y="20" width="268" height="10" fill="var(--ui-bar)"/>
+                    <circle cx="20" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="31" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="42" cy="18" r="3" fill="var(--ui-dim)"/>
+                    <text x="54" y="21.5" font-size="8.5" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">LiteUninstall · 深度扫残</text>
+                    <rect x="18" y="40" width="174" height="16" rx="4" fill="var(--ui-row)" stroke="var(--ui-ln)" stroke-width="1"/>
+                    <rect x="26" y="46" width="54" height="4" rx="2" fill="var(--ui-dim)"/>
+                    <rect x="200" y="40" width="62" height="16" rx="4" fill="var(--accent-soft)" stroke="var(--accent-line)" stroke-width="1"/>
+                    <text x="231" y="51" font-size="7.5" font-weight="600" text-anchor="middle" fill="var(--accent-ink)">彻底卸载</text>
+                    <!-- rows -->
+                    <rect x="18" y="66" width="244" height="24" rx="5" fill="var(--ui-row)"/>
+                    <rect x="26" y="72" width="12" height="12" rx="3" fill="var(--accent)" opacity=".85"/>
+                    <rect x="46" y="73" width="84" height="4.5" rx="2" fill="var(--ui-ink)" opacity=".75"/>
+                    <rect x="46" y="81" width="48" height="3" rx="1.5" fill="var(--ui-dim)"/>
+                    <text x="252" y="81" font-size="7.5" text-anchor="end" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">428 MB</text>
+                    <rect x="18" y="96" width="244" height="24" rx="5" fill="var(--ui-row)"/>
+                    <rect x="26" y="102" width="12" height="12" rx="3" fill="var(--ui-dim)"/>
+                    <rect x="46" y="103" width="68" height="4.5" rx="2" fill="var(--ui-ink)" opacity=".55"/>
+                    <rect x="46" y="111" width="62" height="3" rx="1.5" fill="var(--ui-dim)"/>
+                    <text x="252" y="111" font-size="7.5" text-anchor="end" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">112 MB</text>
+                    <!-- scan bar -->
+                    <rect x="18" y="132" width="244" height="16" rx="4" fill="var(--accent-soft)" stroke="var(--accent-line)" stroke-width="1"/>
+                    <rect x="24" y="138" width="136" height="4" rx="2" fill="var(--ui-dim)" opacity=".45"/>
+                    <rect x="24" y="138" width="104" height="4" rx="2" fill="var(--accent)"/>
+                    <text x="254" y="143" font-size="7.5" text-anchor="end" fill="var(--accent-ink)" font-family="JetBrains Mono,monospace">已清 14 项</text>
+                  </svg>
+                </div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <span class="name mono">LiteUninstall <span class="cn">轻卸</span></span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="desc">轻量级 Windows 软件彻底卸载与残留清理工具，支持桌面程序与微软商店应用。</p>
+                  <div class="tags mono"><span>C#</span><span>Windows</span><span>卸载清理</span></div>
+                </div>
+              </a>
+            </article>
+
+            <article class="card proj" data-series="lite" data-search="litestart 轻启 开机自启动 启动项 windows c#">
+              <a class="card-link" href="https://github.com/L1ngYueSheng/LiteStart" target="_blank" rel="noopener">
+                <div class="shot">
+                  <span class="shot-idx mono tnum">02</span>
+                  <svg class="mock" viewBox="0 0 280 164" fill="none" aria-hidden="true">
+                    <rect x="6" y="6" width="268" height="152" rx="10" fill="var(--ui-win)" stroke="var(--ui-ln)" stroke-width="1.2"/>
+                    <rect x="6" y="6" width="268" height="24" rx="10" fill="var(--ui-bar)"/>
+                    <rect x="6" y="20" width="268" height="10" fill="var(--ui-bar)"/>
+                    <circle cx="20" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="31" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="42" cy="18" r="3" fill="var(--ui-dim)"/>
+                    <text x="54" y="21.5" font-size="8.5" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">LiteStart · 0% CPU</text>
+                    <!-- chips -->
+                    <rect x="18" y="39" width="38" height="14" rx="7" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <rect x="60" y="39" width="44" height="14" rx="7" fill="var(--ui-row)"/>
+                    <rect x="108" y="39" width="44" height="14" rx="7" fill="var(--ui-row)"/>
+                    <text x="37" y="48.5" font-size="7" text-anchor="middle" fill="var(--accent-ink)">注册表</text>
+                    <text x="82" y="48.5" font-size="7" text-anchor="middle" fill="var(--ui-mut)">计划任务</text>
+                    <text x="130" y="48.5" font-size="7" text-anchor="middle" fill="var(--ui-mut)">商店应用</text>
+                    <!-- toggle rows -->
+                    <rect x="18" y="62" width="244" height="26" rx="6" fill="var(--ui-row)"/>
+                    <rect x="28" y="70" width="76" height="4.5" rx="2" fill="var(--ui-ink)" opacity=".75"/>
+                    <rect x="28" y="78" width="44" height="3" rx="1.5" fill="var(--ui-dim)"/>
+                    <rect x="224" y="68" width="28" height="14" rx="7" fill="var(--accent)"/>
+                    <circle cx="245" cy="75" r="5" fill="#fff"/>
+                    <rect x="18" y="94" width="244" height="26" rx="6" fill="var(--ui-row)"/>
+                    <rect x="28" y="102" width="92" height="4.5" rx="2" fill="var(--ui-ink)" opacity=".55"/>
+                    <rect x="28" y="110" width="52" height="3" rx="1.5" fill="var(--ui-dim)"/>
+                    <rect x="224" y="100" width="28" height="14" rx="7" fill="var(--ui-dim)"/>
+                    <circle cx="231" cy="107" r="5" fill="#fff"/>
+                    <rect x="18" y="126" width="244" height="22" rx="6" fill="var(--ui-row)"/>
+                    <rect x="28" y="134.5" width="66" height="4.5" rx="2" fill="var(--ui-ink)" opacity=".7"/>
+                    <rect x="224" y="130" width="28" height="14" rx="7" fill="var(--accent)"/>
+                    <circle cx="245" cy="137" r="5" fill="#fff"/>
+                  </svg>
+                </div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <span class="name mono">LiteStart <span class="cn">轻启</span></span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="desc">低占用 Windows 开机自启动管理工具，统一管理注册表、启动文件夹、计划任务与商店应用。</p>
+                  <div class="tags mono"><span>C#</span><span>Windows</span><span>启动项管理</span></div>
+                </div>
+              </a>
+            </article>
+
+            <article class="card proj" data-series="lite" data-search="liteclean 轻清 缓存清理 内存优化 windows c#">
+              <a class="card-link" href="https://github.com/L1ngYueSheng/LiteClean" target="_blank" rel="noopener">
+                <div class="shot">
+                  <span class="shot-idx mono tnum">03</span>
+                  <svg class="mock" viewBox="0 0 280 164" fill="none" aria-hidden="true">
+                    <rect x="6" y="6" width="268" height="152" rx="10" fill="var(--ui-win)" stroke="var(--ui-ln)" stroke-width="1.2"/>
+                    <rect x="6" y="6" width="268" height="24" rx="10" fill="var(--ui-bar)"/>
+                    <rect x="6" y="20" width="268" height="10" fill="var(--ui-bar)"/>
+                    <circle cx="20" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="31" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="42" cy="18" r="3" fill="var(--ui-dim)"/>
+                    <text x="54" y="21.5" font-size="8.5" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">LiteClean · 内存助手</text>
+                    <!-- RAM gauge -->
+                    <circle cx="72" cy="94" r="38" stroke="var(--ui-ln)" stroke-width="9"/>
+                    <circle cx="72" cy="94" r="38" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="152 240" transform="rotate(-90 72 94)"/>
+                    <text x="72" y="92" font-size="16" font-weight="700" text-anchor="middle" fill="var(--ui-ink)" font-family="JetBrains Mono,monospace">42%</text>
+                    <text x="72" y="106" font-size="7.5" text-anchor="middle" fill="var(--ui-mut)">已释放 2.4G</text>
+                    <!-- right bars -->
+                    <rect x="132" y="54" width="128" height="20" rx="5" fill="var(--ui-row)"/>
+                    <rect x="140" y="62" width="44" height="4" rx="2" fill="var(--ui-ink)" opacity=".7"/>
+                    <text x="252" y="67" font-size="7.5" text-anchor="end" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">1.2 GB</text>
+                    <rect x="132" y="80" width="128" height="20" rx="5" fill="var(--ui-row)"/>
+                    <rect x="140" y="88" width="58" height="4" rx="2" fill="var(--ui-ink)" opacity=".7"/>
+                    <text x="252" y="93" font-size="7.5" text-anchor="end" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">840 MB</text>
+                    <rect x="132" y="106" width="128" height="20" rx="5" fill="var(--ui-row)"/>
+                    <rect x="140" y="114" width="38" height="4" rx="2" fill="var(--ui-ink)" opacity=".7"/>
+                    <text x="252" y="119" font-size="7.5" text-anchor="end" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">360 MB</text>
+                    <rect x="132" y="132" width="128" height="16" rx="8" fill="var(--accent)"/>
+                    <text x="196" y="143" font-size="8" font-weight="600" text-anchor="middle" fill="var(--accent-btn-ink)">一键清理缓存</text>
+                  </svg>
+                </div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <span class="name mono">LiteClean <span class="cn">轻清</span></span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="desc">轻量级 Windows 系统与应用缓存清理工具，附带独立内存优化助手。</p>
+                  <div class="tags mono"><span>C#</span><span>Windows</span><span>缓存清理</span><span>内存优化</span></div>
+                </div>
+              </a>
+            </article>
           </div>
         </div>
 
+        <!-- 771 系列 (4 cards -> balanced 2x2 grid) -->
         <div class="group" data-group="771">
           <div class="group-head">
             <h3>771 系列</h3><span class="en mono">771</span><span class="rule"></span>
-            <span class="desc">桌面效率工具集</span>
+            <span class="desc">桌面与移动端效率工具集</span>
           </div>
-          <div class="list">
-            <a class="proj" data-series="771" data-search="771toolbox 工具箱 格式转换 批量改名 视频下载 压缩 解压 截图 windows" href="https://github.com/L1ngYueSheng/771Toolbox" target="_blank" rel="noopener">
-              <span class="idx mono">04</span>
-              <span>
-                <span class="name mono">771Toolbox</span>
-                <p class="desc">综合 Windows 桌面工具箱：格式转换、批量改名、视频下载、压缩解压、截图等，一箱装下。</p>
-                <span class="tags mono"><span>Windows</span><span>工具箱</span><span>批量处理</span></span>
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="proj" data-series="771" data-search="771formatfactory 格式工厂 格式转换 文档 图片 pdf 音视频 ffmpeg" href="https://github.com/L1ngYueSheng/771FormatFactory" target="_blank" rel="noopener">
-              <span class="idx mono">05</span>
-              <span>
-                <span class="name mono">771FormatFactory</span>
-                <p class="desc">文档 / 图片 / PDF / 音视频格式转换工具，带 ffmpeg 引擎。</p>
-                <span class="tags mono"><span>格式转换</span><span>ffmpeg</span><span>PDF</span></span>
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="proj" data-series="771" data-search="771screenshottool 截图 区域 全屏 窗口 滚动 标注 贴图 取色 标尺" href="https://github.com/L1ngYueSheng/771ScreenshotTool" target="_blank" rel="noopener">
-              <span class="idx mono">06</span>
-              <span>
-                <span class="name mono">771ScreenshotTool</span>
-                <p class="desc">区域 / 全屏 / 窗口 / 滚动截图工具，支持标注、贴图、取色、标尺。</p>
-                <span class="tags mono"><span>截图</span><span>标注</span><span>取色</span></span>
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="proj" data-series="771" data-search="771videodl 视频下载 安卓 android" href="https://github.com/L1ngYueSheng/771VideoDL" target="_blank" rel="noopener">
-              <span class="idx mono">07</span>
-              <span>
-                <span class="name mono">771VideoDL</span>
-                <p class="desc">安卓视频下载应用，把 771 系列带到手机上。</p>
-                <span class="tags mono"><span>Android</span><span>视频下载</span></span>
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
+          <div class="grid cols-2">
+            <article class="card proj" data-series="771" data-search="771toolbox 工具箱 格式转换 批量改名 视频下载 压缩 解压 截图 windows">
+              <a class="card-link" href="https://github.com/L1ngYueSheng/771Toolbox" target="_blank" rel="noopener">
+                <div class="shot">
+                  <span class="shot-idx mono tnum">04</span>
+                  <svg class="mock" viewBox="0 0 320 164" fill="none" aria-hidden="true">
+                    <rect x="8" y="6" width="304" height="152" rx="10" fill="var(--ui-win)" stroke="var(--ui-ln)" stroke-width="1.2"/>
+                    <rect x="8" y="6" width="66" height="152" rx="10" fill="var(--ui-bar)"/>
+                    <rect x="64" y="6" width="10" height="152" fill="var(--ui-bar)"/>
+                    <circle cx="22" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="33" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="44" cy="18" r="3" fill="var(--ui-dim)"/>
+                    <rect x="16" y="34" width="50" height="12" rx="4" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <rect x="16" y="52" width="44" height="8" rx="3" fill="var(--ui-dim)" opacity=".55"/>
+                    <rect x="16" y="66" width="48" height="8" rx="3" fill="var(--ui-dim)" opacity=".45"/>
+                    <rect x="16" y="80" width="40" height="8" rx="3" fill="var(--ui-dim)" opacity=".45"/>
+                    <rect x="16" y="94" width="46" height="8" rx="3" fill="var(--ui-dim)" opacity=".45"/>
+                    <text x="88" y="26" font-size="9" font-weight="600" fill="var(--ui-ink)" font-family="JetBrains Mono,monospace">771Toolbox · 29 子工具</text>
+                    <!-- 3x2 tool tiles -->
+                    <rect x="88" y="38" width="66" height="50" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="96" y="48" width="18" height="18" rx="5" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <text x="96" y="79" font-size="7.5" fill="var(--ui-ink)">格式转换</text>
+                    <rect x="162" y="38" width="66" height="50" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="170" y="48" width="18" height="18" rx="5" fill="var(--ui-dim)" opacity=".55"/>
+                    <text x="170" y="79" font-size="7.5" fill="var(--ui-ink)">批量改名</text>
+                    <rect x="236" y="38" width="64" height="50" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="244" y="48" width="18" height="18" rx="5" fill="var(--ui-dim)" opacity=".55"/>
+                    <text x="244" y="79" font-size="7.5" fill="var(--ui-ink)">视频下载</text>
+                    <rect x="88" y="96" width="66" height="50" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="96" y="106" width="18" height="18" rx="5" fill="var(--ui-dim)" opacity=".55"/>
+                    <text x="96" y="137" font-size="7.5" fill="var(--ui-ink)">压缩解压</text>
+                    <rect x="162" y="96" width="66" height="50" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="170" y="106" width="18" height="18" rx="5" fill="var(--ui-dim)" opacity=".55"/>
+                    <text x="170" y="137" font-size="7.5" fill="var(--ui-ink)">截图标注</text>
+                    <rect x="236" y="96" width="64" height="50" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="244" y="106" width="18" height="18" rx="5" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <text x="244" y="137" font-size="7.5" fill="var(--ui-ink)">系统维护</text>
+                  </svg>
+                </div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <span class="name mono">771Toolbox</span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="desc">综合 Windows 桌面工具箱：格式转换、批量改名、视频下载、压缩解压、截图与 29 个系统子工具。</p>
+                  <div class="tags mono"><span>Windows</span><span>工具箱</span><span>批量处理</span></div>
+                </div>
+              </a>
+            </article>
+
+            <article class="card proj" data-series="771" data-search="771formatfactory 格式工厂 格式转换 文档 图片 pdf 音视频 ffmpeg">
+              <a class="card-link" href="https://github.com/L1ngYueSheng/771FormatFactory" target="_blank" rel="noopener">
+                <div class="shot">
+                  <span class="shot-idx mono tnum">05</span>
+                  <svg class="mock" viewBox="0 0 320 164" fill="none" aria-hidden="true">
+                    <rect x="8" y="6" width="304" height="152" rx="10" fill="var(--ui-win)" stroke="var(--ui-ln)" stroke-width="1.2"/>
+                    <rect x="8" y="6" width="304" height="24" rx="10" fill="var(--ui-bar)"/>
+                    <rect x="8" y="20" width="304" height="10" fill="var(--ui-bar)"/>
+                    <circle cx="22" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="33" cy="18" r="3" fill="var(--ui-dim)"/><circle cx="44" cy="18" r="3" fill="var(--ui-dim)"/>
+                    <text x="58" y="21.5" font-size="8.5" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">771FormatFactory · ffmpeg</text>
+                    <!-- conversion pipeline -->
+                    <rect x="26" y="48" width="96" height="58" rx="8" fill="var(--ui-row)" stroke="var(--ui-ln)" stroke-dasharray="3 2"/>
+                    <text x="74" y="74" font-size="11" font-weight="700" text-anchor="middle" fill="var(--ui-ink)" font-family="JetBrains Mono,monospace">MKV / DOCX</text>
+                    <text x="74" y="90" font-size="7.5" text-anchor="middle" fill="var(--ui-mut)">拖入批量文件</text>
+                    <path d="M134 77h48m-7-6l7 6-7 6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="196" y="48" width="96" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <text x="244" y="74" font-size="11" font-weight="700" text-anchor="middle" fill="var(--accent-ink)" font-family="JetBrains Mono,monospace">MP4 / PDF</text>
+                    <text x="244" y="90" font-size="7.5" text-anchor="middle" fill="var(--accent-ink)" opacity=".85">H.264 / 高清</text>
+                    <!-- bottom progress -->
+                    <rect x="26" y="122" width="266" height="20" rx="5" fill="var(--ui-row)"/>
+                    <rect x="34" y="130" width="184" height="4" rx="2" fill="var(--ui-dim)" opacity=".45"/>
+                    <rect x="34" y="130" width="146" height="4" rx="2" fill="var(--accent)"/>
+                    <text x="282" y="135" font-size="8" font-weight="600" text-anchor="end" fill="var(--accent-ink)" font-family="JetBrains Mono,monospace">79%</text>
+                  </svg>
+                </div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <span class="name mono">771FormatFactory</span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="desc">文档 / 图片 / PDF / 音视频格式转换工具，内置 ffmpeg 引擎，支持批量与字幕处理。</p>
+                  <div class="tags mono"><span>格式转换</span><span>ffmpeg</span><span>PDF</span></div>
+                </div>
+              </a>
+            </article>
+
+            <article class="card proj" data-series="771" data-search="771screenshottool 截图 区域 全屏 窗口 滚动 标注 贴图 取色 标尺">
+              <a class="card-link" href="https://github.com/L1ngYueSheng/771ScreenshotTool" target="_blank" rel="noopener">
+                <div class="shot">
+                  <span class="shot-idx mono tnum">06</span>
+                  <svg class="mock" viewBox="0 0 320 164" fill="none" aria-hidden="true">
+                    <rect x="8" y="6" width="304" height="152" rx="10" fill="var(--ui-bar)" stroke="var(--ui-ln)" stroke-width="1.2"/>
+                    <!-- dimmed canvas + bright cutout selection -->
+                    <rect x="52" y="28" width="176" height="90" rx="4" fill="var(--ui-win)" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 2"/>
+                    <circle cx="52" cy="28" r="3" fill="var(--accent)"/><circle cx="228" cy="28" r="3" fill="var(--accent)"/>
+                    <circle cx="52" cy="118" r="3" fill="var(--accent)"/><circle cx="228" cy="118" r="3" fill="var(--accent)"/>
+                    <!-- annotation arrow & badge inside selection -->
+                    <rect x="68" y="44" width="68" height="12" rx="3" fill="var(--ui-row)"/>
+                    <rect x="68" y="64" width="110" height="8" rx="3" fill="var(--ui-dim)" opacity=".5"/>
+                    <path d="M180 96l26-26m0 0h-12m12 0v12" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- color picker loupe -->
+                    <circle cx="264" cy="56" r="20" fill="var(--ui-win)" stroke="var(--ui-ln)" stroke-width="1.5"/>
+                    <circle cx="264" cy="56" r="9" fill="var(--accent)" opacity=".85"/>
+                    <text x="264" y="88" font-size="7" text-anchor="middle" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">#4ADE80</text>
+                    <!-- floating toolbar -->
+                    <rect x="74" y="128" width="172" height="20" rx="6" fill="var(--ui-win)" stroke="var(--ui-ln)"/>
+                    <circle cx="92" cy="138" r="3.5" fill="var(--accent)"/><rect x="106" y="135" width="14" height="6" rx="2" fill="var(--ui-dim)"/>
+                    <rect x="128" y="135" width="14" height="6" rx="2" fill="var(--ui-dim)"/><rect x="150" y="135" width="14" height="6" rx="2" fill="var(--ui-dim)"/>
+                    <rect x="186" y="132" width="52" height="12" rx="4" fill="var(--accent)"/>
+                    <text x="212" y="140.5" font-size="6.8" font-weight="700" text-anchor="middle" fill="var(--accent-btn-ink)">完成复制</text>
+                  </svg>
+                </div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <span class="name mono">771ScreenshotTool</span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="desc">区域 / 全屏 / 窗口 / 滚动截图工具，支持就地标注、贴图、取色、标尺与深色主题。</p>
+                  <div class="tags mono"><span>截图</span><span>标注</span><span>取色</span></div>
+                </div>
+              </a>
+            </article>
+
+            <article class="card proj" data-series="771" data-search="771videodl 视频下载 安卓 android b站 youtube 抖音">
+              <a class="card-link" href="https://github.com/L1ngYueSheng/771VideoDL" target="_blank" rel="noopener">
+                <div class="shot">
+                  <span class="shot-idx mono tnum">07</span>
+                  <svg class="mock" viewBox="0 0 320 164" fill="none" aria-hidden="true">
+                    <!-- centered phone mockup -->
+                    <rect x="110" y="6" width="100" height="152" rx="16" fill="var(--ui-win)" stroke="var(--ui-ln)" stroke-width="1.5"/>
+                    <rect x="144" y="12" width="32" height="4" rx="2" fill="var(--ui-dim)"/>
+                    <rect x="120" y="26" width="80" height="16" rx="6" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="126" y="32" width="44" height="4" rx="2" fill="var(--ui-dim)"/>
+                    <rect x="120" y="50" width="80" height="44" rx="7" fill="var(--ui-bar)"/>
+                    <polygon points="154,64 154,80 169,72" fill="var(--accent)"/>
+                    <rect x="120" y="102" width="80" height="12" rx="4" fill="var(--ui-row)"/>
+                    <rect x="120" y="102" width="58" height="12" rx="4" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <text x="160" y="110.5" font-size="6.8" text-anchor="middle" fill="var(--accent-ink)" font-family="JetBrains Mono,monospace">H.264 · 1080p</text>
+                    <rect x="120" y="124" width="80" height="20" rx="10" fill="var(--accent)"/>
+                    <text x="160" y="137" font-size="8" font-weight="700" text-anchor="middle" fill="var(--accent-btn-ink)">保存视频</text>
+                    <!-- floating source pills -->
+                    <rect x="26" y="44" width="62" height="20" rx="10" fill="var(--ui-win)" stroke="var(--ui-ln)"/>
+                    <text x="57" y="57" font-size="7.5" text-anchor="middle" fill="var(--ui-ink)">B站</text>
+                    <rect x="232" y="64" width="62" height="20" rx="10" fill="var(--ui-win)" stroke="var(--ui-ln)"/>
+                    <text x="263" y="77" font-size="7.5" text-anchor="middle" fill="var(--ui-ink)">YouTube</text>
+                    <rect x="34" y="100" width="54" height="20" rx="10" fill="var(--ui-win)" stroke="var(--ui-ln)"/>
+                    <text x="61" y="113" font-size="7.5" text-anchor="middle" fill="var(--ui-ink)">抖音图文</text>
+                  </svg>
+                </div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <span class="name mono">771VideoDL</span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="desc">安卓视频与图文下载应用，内置引擎装完即用，优先 H.264 兼容输出。</p>
+                  <div class="tags mono"><span>Android</span><span>视频下载</span></div>
+                </div>
+              </a>
+            </article>
           </div>
         </div>
 
+        <!-- PoE2 工具 (1 featured horizontal card) -->
         <div class="group" data-group="poe2">
           <div class="group-head">
             <h3>PoE2 工具</h3><span class="en mono">POE2</span><span class="rule"></span>
-            <span class="desc">流放之路2 网页小工具</span>
+            <span class="desc">流放之路2 网页小工具（点开即用）</span>
           </div>
-          <div class="list">
-            <a class="proj" data-series="poe2" data-search="poe2 流放之路2 工具箱 装备查价 通货物价 简繁对照" href="https://l1ngyuesheng.github.io/poe2/" target="_blank" rel="noopener">
-              <span class="idx mono">09</span>
-              <span>
-                <span class="name mono">PoE2 工具箱</span>
-                <p class="desc">装备查价、通货实时物价、简繁名称对照，三个工具一页直达。</p>
-                <span class="tags mono"><span>Web</span><span>装备查价</span><span>物价</span><span>简繁对照</span></span>
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
+          <div class="grid cols-1">
+            <article class="card proj featured" data-series="poe2" data-search="poe2 流放之路2 工具箱 装备查价 通货物价 简繁对照 网页 web">
+              <div class="shot shot-poe2">
+                <span class="badge-live mono"><span class="live-dot" aria-hidden="true"></span>在线可用</span>
+                <span class="shot-idx mono tnum">08</span>
+                <svg class="mock" viewBox="0 0 320 176" fill="none" aria-hidden="true">
+                  <rect x="8" y="8" width="304" height="160" rx="10" fill="#1b150f" stroke="#3d3020" stroke-width="1.2"/>
+                  <!-- nav pills -->
+                  <rect x="20" y="20" width="56" height="16" rx="8" fill="#d9a441"/>
+                  <text x="48" y="30.5" font-size="7.5" font-weight="700" text-anchor="middle" fill="#14100c">装备查价</text>
+                  <rect x="82" y="20" width="56" height="16" rx="8" fill="#2a2114" stroke="#4a3a20"/>
+                  <text x="110" y="30.5" font-size="7.5" text-anchor="middle" fill="#e8dcc8">通货物价</text>
+                  <rect x="144" y="20" width="56" height="16" rx="8" fill="#2a2114" stroke="#4a3a20"/>
+                  <text x="172" y="30.5" font-size="7.5" text-anchor="middle" fill="#e8dcc8">简繁对照</text>
+                  <!-- result card -->
+                  <rect x="20" y="46" width="280" height="110" rx="8" fill="#14100c" stroke="#33281b"/>
+                  <rect x="32" y="57" width="68" height="14" rx="4" fill="rgba(127,201,127,.14)" stroke="rgba(127,201,127,.4)"/>
+                  <text x="66" y="66.5" font-size="7" text-anchor="middle" fill="#7fc97f">档位 1 · 精确匹配</text>
+                  <text x="32" y="95" font-size="21" font-weight="800" fill="#d9a441" font-family="JetBrains Mono,monospace">5 崇高</text>
+                  <text x="122" y="93" font-size="8" fill="#a89880">≈ 0.02 神圣 · 102 件在售</text>
+                  <rect x="32" y="108" width="256" height="1" fill="#2c2318"/>
+                  <rect x="32" y="117" width="120" height="5" rx="2.5" fill="#4f402c"/>
+                  <text x="288" y="122" font-size="8" text-anchor="end" fill="#e8dcc8" font-family="JetBrains Mono,monospace">5.0</text>
+                  <rect x="32" y="131" width="98" height="5" rx="2.5" fill="#3e3222"/>
+                  <text x="288" y="136" font-size="8" text-anchor="end" fill="#a89880" font-family="JetBrains Mono,monospace">12.8</text>
+                  <rect x="32" y="145" width="140" height="5" rx="2.5" fill="#3e3222"/>
+                  <text x="288" y="150" font-size="8" text-anchor="end" fill="#a89880" font-family="JetBrains Mono,monospace">15.0</text>
+                </svg>
+              </div>
+              <div class="card-footer-wrap">
+                <a class="card-link" href="https://l1ngyuesheng.github.io/poe2/" target="_blank" rel="noopener">
+                  <div class="card-body">
+                    <div class="card-head">
+                      <span class="name mono">PoE2 工具箱 <span class="cn">流放之路2</span></span>
+                      <span class="arrow" aria-hidden="true">↗</span>
+                    </div>
+                    <p class="desc">装备查价（简 / 繁 / 英粘贴比价，接入国际服官方市集与防限流缓存）、通货实时物价走势、简繁名称对照，三个网页工具零安装一页直达。</p>
+                    <div class="tags mono"><span class="accent-tag">Web</span><span>零安装</span><span>国际服市集</span></div>
+                  </div>
+                </a>
+                <div class="quick-links mono" aria-label="PoE2 工具直达">
+                  <a href="https://l1ngyuesheng.github.io/poe2-price-check/" target="_blank" rel="noopener">装备查价 ↗</a>
+                  <a href="https://l1ngyuesheng.github.io/poe2-prices/" target="_blank" rel="noopener">通货物价 ↗</a>
+                  <a href="https://l1ngyuesheng.github.io/poe2-names/" target="_blank" rel="noopener">简繁对照 ↗</a>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
 
+        <!-- 独立与其他 (2 cards -> balanced 2 columns) -->
         <div class="group" data-group="other">
           <div class="group-head">
-            <h3>其他</h3><span class="en mono">MORE</span><span class="rule"></span>
-            <span class="desc">不止工具，也关心人</span>
+            <h3>独立与其他</h3><span class="en mono">MORE</span><span class="rule"></span>
+            <span class="desc">桌面效率与日常照护</span>
           </div>
-          <div class="list">
-            <a class="proj" data-series="other" data-search="xinyue 心悦 心理健康 自评 每日照护 pwa android" href="https://github.com/L1ngYueSheng/XinYue" target="_blank" rel="noopener">
-              <span class="idx mono">08</span>
-              <span>
-                <span class="name mono">XinYue <span class="cn">心悦</span></span>
-                <p class="desc">心理健康多维自评与每日照护工具，PWA + Android。</p>
-                <span class="tags mono"><span>PWA</span><span>Android</span><span>心理健康</span></span>
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
+          <div class="grid cols-2">
+            <article class="card proj" data-series="other" data-search="taskbarfolders 任务栏文件夹 任务栏 快捷键 alt+q 启动器 windows 零注入 c#">
+              <a class="card-link" href="https://github.com/L1ngYueSheng/TaskbarFolders" target="_blank" rel="noopener">
+                <div class="shot">
+                  <span class="shot-idx mono tnum">09</span>
+                  <svg class="mock" viewBox="0 0 320 164" fill="none" aria-hidden="true">
+                    <!-- desktop popup grid -->
+                    <rect x="76" y="18" width="168" height="96" rx="12" fill="var(--ui-win)" stroke="var(--ui-ln)" stroke-width="1.4"/>
+                    <text x="90" y="34" font-size="7.5" font-weight="700" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">Alt+Q · 常用工具</text>
+                    <rect x="90" y="42" width="28" height="28" rx="7" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <rect x="128" y="42" width="28" height="28" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="166" y="42" width="28" height="28" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="204" y="42" width="28" height="28" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="90" y="78" width="28" height="26" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="128" y="78" width="28" height="26" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <rect x="166" y="78" width="28" height="26" rx="7" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <rect x="204" y="78" width="28" height="26" rx="7" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <!-- taskbar strip -->
+                    <rect x="18" y="128" width="284" height="26" rx="7" fill="var(--ui-bar)" stroke="var(--ui-ln)"/>
+                    <rect x="108" y="135" width="14" height="12" rx="3" fill="var(--ui-dim)"/>
+                    <rect x="129" y="135" width="14" height="12" rx="3" fill="var(--ui-dim)"/>
+                    <rect x="150" y="133" width="18" height="16" rx="4" fill="var(--accent)"/>
+                    <rect x="175" y="135" width="14" height="12" rx="3" fill="var(--ui-dim)"/>
+                    <rect x="196" y="135" width="14" height="12" rx="3" fill="var(--ui-dim)"/>
+                    <text x="274" y="144" font-size="7" text-anchor="middle" fill="var(--ui-mut)" font-family="JetBrains Mono,monospace">01:20</text>
+                  </svg>
+                </div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <span class="name mono">TaskbarFolders <span class="cn">任务栏文件夹</span></span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="desc">原生轻量 Windows 任务栏文件夹与 Alt+Q 光标锚定应用网格启动器，零 explorer.exe 注入。</p>
+                  <div class="tags mono"><span>C#</span><span>Windows</span><span>任务栏增强</span></div>
+                </div>
+              </a>
+            </article>
+
+            <article class="card proj" data-series="other" data-search="xinyue 心悦 心理健康 自评 每日照护 pwa android">
+              <a class="card-link" href="https://github.com/L1ngYueSheng/XinYue" target="_blank" rel="noopener">
+                <div class="shot">
+                  <span class="shot-idx mono tnum">10</span>
+                  <svg class="mock" viewBox="0 0 320 164" fill="none" aria-hidden="true">
+                    <rect x="18" y="10" width="284" height="144" rx="12" fill="var(--ui-win)" stroke="var(--ui-ln)" stroke-width="1.2"/>
+                    <text x="34" y="34" font-size="9" font-weight="700" fill="var(--ui-ink)">今日照护 · 情绪记录</text>
+                    <circle cx="274" cy="30" r="10" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <path d="M270 30.5c1.6 2.2 6.4 2.2 8 0" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>
+                    <!-- trend line -->
+                    <rect x="34" y="48" width="252" height="62" rx="8" fill="var(--ui-row)"/>
+                    <path d="M46 92 C78 86, 94 64, 126 70 C158 76, 174 58, 208 66 C236 72, 252 56, 274 58" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="126" cy="70" r="3.5" fill="var(--ui-win)" stroke="var(--accent)" stroke-width="2"/>
+                    <circle cx="208" cy="66" r="3.5" fill="var(--ui-win)" stroke="var(--accent)" stroke-width="2"/>
+                    <circle cx="274" cy="58" r="4" fill="var(--accent)"/>
+                    <!-- mood pills -->
+                    <rect x="34" y="122" width="60" height="18" rx="9" fill="var(--accent-soft)" stroke="var(--accent-line)"/>
+                    <text x="64" y="133.5" font-size="7.5" text-anchor="middle" fill="var(--accent-ink)">平静良好</text>
+                    <rect x="102" y="122" width="62" height="18" rx="9" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <text x="133" y="133.5" font-size="7.5" text-anchor="middle" fill="var(--ui-mut)">多维自评</text>
+                    <rect x="172" y="122" width="62" height="18" rx="9" fill="var(--ui-row)" stroke="var(--ui-ln)"/>
+                    <text x="203" y="133.5" font-size="7.5" text-anchor="middle" fill="var(--ui-mut)">呼吸放松</text>
+                  </svg>
+                </div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <span class="name mono">XinYue <span class="cn">心悦</span></span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="desc">心理健康多维自评与每日照护工具，PWA + Android 双端可用。</p>
+                  <div class="tags mono"><span>PWA</span><span>Android</span><span>心理健康</span></div>
+                </div>
+              </a>
+            </article>
           </div>
         </div>
 
@@ -373,7 +959,7 @@
 
       <section class="about">
         <p class="cmd mono"><span class="dollar">$</span> cat about.md</p>
-        <p>偏好<strong>轻量、专注、开箱即用</strong>的软件——Lite 系列管系统维护，771 系列管日常效率。所有项目都在 <a href="https://github.com/L1ngYueSheng" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:500">GitHub</a> 上公开，欢迎 star 和 issue。</p>
+        <p>偏好<strong>轻量、专注、开箱即用</strong>的软件——Lite 系列负责系统维护，771 系列覆盖日常效率，TaskbarFolders 打磨桌面启动体验；同时维护 PoE2 在线网页小工具与 XinYue 心悦。全部公开项目都在 <a href="https://github.com/L1ngYueSheng" target="_blank" rel="noopener">GitHub</a> 上，欢迎 star 和 issue。</p>
       </section>
     </main>
 
@@ -388,14 +974,56 @@
       (function(){
         var filter = 'all';
         var q = document.getElementById('q');
+        var searchBox = document.getElementById('searchBox');
+        var clearBtn = document.getElementById('clearSearch');
+        var filterBar = document.getElementById('filterBar');
+        var ind = document.getElementById('filterInd');
         var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+        var statBtns = Array.prototype.slice.call(document.querySelectorAll('.stat[data-jump]'));
         var projects = Array.prototype.slice.call(document.querySelectorAll('.proj'));
         var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
         var empty = document.getElementById('empty');
         var emptyQ = document.getElementById('empty-q');
+        var resCount = document.getElementById('resCount');
+        var themeBtn = document.getElementById('themeBtn');
+        var total = projects.length;
+
+        function moveIndicator(){
+          var active = filterBar.querySelector('.filter[aria-pressed="true"]');
+          if(!active || window.innerWidth <= 680){
+            filterBar.classList.remove('has-ind');
+            return;
+          }
+          var barRect = filterBar.getBoundingClientRect();
+          var btnRect = active.getBoundingClientRect();
+          if(barRect.height > 48){
+            filterBar.classList.remove('has-ind');
+            return;
+          }
+          filterBar.classList.add('has-ind');
+          ind.style.width = btnRect.width + 'px';
+          ind.style.transform = 'translateX(' + (btnRect.left - barRect.left - 3) + 'px)';
+        }
+
+        function setFilter(next, shouldScroll){
+          filter = next;
+          buttons.forEach(function(x){
+            x.setAttribute('aria-pressed', x.getAttribute('data-filter') === filter ? 'true' : 'false');
+          });
+          statBtns.forEach(function(s){
+            s.setAttribute('aria-pressed', s.getAttribute('data-jump') === filter ? 'true' : 'false');
+          });
+          moveIndicator();
+          apply();
+          if(shouldScroll){
+            var sec = document.getElementById('projects');
+            if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
+          }
+        }
 
         function apply(){
           var term = q.value.trim().toLowerCase();
+          searchBox.classList.toggle('has-val', q.value.length > 0);
           var visible = 0;
           projects.forEach(function(p){
             var okSeries = filter === 'all' || p.getAttribute('data-series') === filter;
@@ -403,34 +1031,65 @@
                          p.textContent.toLowerCase().indexOf(term) !== -1;
             var show = okSeries && okTerm;
             p.classList.toggle('hidden', !show);
-            if (show) visible++;
+            if(show) visible++;
           });
           groups.forEach(function(g){
             var any = g.querySelector('.proj:not(.hidden)');
             g.classList.toggle('hidden', !any);
           });
+          resCount.innerHTML = '显示 <b>' + visible + '</b> / ' + total;
           emptyQ.textContent = term || filter;
           empty.classList.toggle('show', visible === 0);
         }
 
-        buttons.forEach(function(b){
-          b.addEventListener('click', function(){
-            filter = b.getAttribute('data-filter');
-            buttons.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-            apply();
+        function applyThemeAtomic(next){
+          var root = document.documentElement;
+          root.classList.add('theme-switching');
+          root.setAttribute('data-theme', next);
+          try{ localStorage.setItem('lys_theme', next); }catch(e){}
+          void root.offsetWidth;
+          requestAnimationFrame(function(){
+            root.classList.remove('theme-switching');
           });
+        }
+
+        themeBtn.addEventListener('click', function(){
+          var root = document.documentElement;
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(document.startViewTransition && !reduce){
+            document.startViewTransition(function(){
+              applyThemeAtomic(next);
+            });
+          }else{
+            applyThemeAtomic(next);
+          }
+        });
+
+        buttons.forEach(function(b){
+          b.addEventListener('click', function(){ setFilter(b.getAttribute('data-filter'), false); });
+        });
+        statBtns.forEach(function(s){
+          s.addEventListener('click', function(){ setFilter(s.getAttribute('data-jump'), true); });
         });
         q.addEventListener('input', apply);
+        clearBtn.addEventListener('click', function(){ q.value=''; apply(); q.focus(); });
         document.addEventListener('keydown', function(e){
-          if (e.key === '/' && document.activeElement !== q &&
-              !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
-            e.preventDefault();
-            q.focus();
+          if(e.key === '/' && document.activeElement !== q &&
+             !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+            e.preventDefault(); q.focus();
           }
-          if (e.key === 'Escape' && document.activeElement === q) {
-            q.value = ''; apply(); q.blur();
+          if(e.key === 'Escape' && document.activeElement === q){
+            q.value=''; apply(); q.blur();
           }
         });
+
+        window.addEventListener('resize', moveIndicator);
+        if(document.fonts && document.fonts.ready){
+          document.fonts.ready.then(moveIndicator);
+        }
+        requestAnimationFrame(moveIndicator);
+        apply();
       })();
     </script>
   </body>
