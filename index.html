@@ -182,12 +182,12 @@
       .filters{
         position:relative;display:inline-flex;flex-wrap:wrap;gap:2px;
         padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel);
-        box-shadow:var(--shadow);
+        box-shadow:var(--shadow);overflow:hidden;
       }
       .filter-ind{
-        position:absolute;top:3px;bottom:3px;left:3px;width:0;
+        position:absolute;top:3px;bottom:3px;left:0;width:0;
         border-radius:999px;background:var(--ind-bg);pointer-events:none;
-        transition:transform .34s var(--spring), width .28s var(--ease), opacity .15s;
+        transition:transform .3s var(--ease), width .3s var(--ease), opacity .15s;
         z-index:0;opacity:0;
       }
       .filters.has-ind .filter-ind{opacity:1}
@@ -1001,8 +1001,8 @@
             return;
           }
           filterBar.classList.add('has-ind');
-          ind.style.width = btnRect.width + 'px';
-          ind.style.transform = 'translateX(' + (btnRect.left - barRect.left - 3) + 'px)';
+          ind.style.width = active.offsetWidth + 'px';
+          ind.style.transform = 'translateX(' + active.offsetLeft + 'px)';
         }
 
         function setFilter(next, shouldScroll){
